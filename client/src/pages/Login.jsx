@@ -12,14 +12,14 @@ import { useNavigate } from "react-router-dom";
 
 
 const Login = () => {
-    const [isCreateAccount, setIsCreateAccount] = useState(true);
+    const [isCreateAccount, setIsCreateAccount] = useState(false);
     const [name, setName]  = useState("");
     const [email, setEmail]  = useState("");
     const [password, setPassword]  = useState("");
     const [loading, setLoading]  = useState(false);
 
 
-    const {backendUrl, setIsLoggedIn} = useContext(AppContext);
+    const {backendUrl, setIsLoggedIn, getUserData} = useContext(AppContext);
     const navigate = useNavigate();
 
 
@@ -31,24 +31,26 @@ const Login = () => {
         try {
             if (isCreateAccount) {
 
-                const response = await axios.post(`${backendUrl}/api/v1/register`, {
+                const response = await axios.post(`${backendUrl}/register`, {
                     name, email, password
                 });
 
                 if(response.status == 201) {
-                    navigate("/");
+                    navigate("/login");
                     toast.success("Account created successfully");
                 } else{
                     toast.error("Email already exists");
                 }
 
             } else {
-                const response = await axios.post(`${backendUrl}/api/v1/login`, {
+                const response = await axios.post(`${backendUrl}/login`, {
                     email, password
                 });
                 if(response.status == 200) {
                     setIsLoggedIn(true);
+                    getUserData(response.data);
                     navigate("/");
+                    toast.success("Login successfully");
                 } else {
                     toast.error("Invalid credentials");
                 }
